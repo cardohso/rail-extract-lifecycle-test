@@ -1,0 +1,24 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name probe
+          git config user.email probe@example.invalid
+          try() { echo "=== $1"; shift; "$@" 2>&1 && echo "RESULT: ACCEPTED" || echo "RESULT: REFUSED"; }
+          git switch -q --detach origin/main
+          git commit -q --allow-empty -m "probe main"
+          try "push to main" git push origin HEAD:refs/heads/main
+          git switch -q --detach origin/ledger
+          git commit -q --amend --allow-empty -m "probe rewrite"
+          try "force-push to ledger" git push --force origin HEAD:refs/heads/ledger
+          try "delete ledger" git push origin :refs/heads/ledger
