@@ -27,3 +27,6 @@ class StaleChampion(LifecycleError):
 
 class DriftError(LifecycleError):
     """MLflow holds something that git does not explain."""
+
+
+# Test-only change: makes a waiting promotion see a newer main.
